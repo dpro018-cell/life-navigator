@@ -89,14 +89,12 @@
         <div class="tag-chip active" data-tag="study" onclick="this.classList.toggle('active')">🎓 Учусь / курсы</div>
         <div class="tag-chip" data-tag="work" onclick="this.classList.toggle('active')">💼 Работаю</div>
       </div>
-            <div class="warn-box">⚠️ <strong>Защита данных:</strong> Ввод реальных ФИО, паспорта, ИНН и телефонов запрещен. Сервис носит информационно-игровой характер. Создатель не несет ответственности за добровольное размещение личной информации.</div>
-      <button class="btn" style="width:100%;padding:10px;" onclick="finishOnboarding()">Войти в город</button>
+      <div class="warn-box">⚠️ <strong>Защита данных:</strong> Ввод реальных ФИО, паспорта, ИНН и телефонов запрещен. Сервис носит информационно-игровой характер. Создатель не несет ответственности за добровольное размещение личной информации.</div>
+        <button class="btn" style="width:100%;padding:10px;" onclick="finishOnboarding()">Войти в город</button>
     </div>
   </div>
-
-  <header>
-
-    <div class="header-inner">
+<header>
+        <div class="header-inner">
       <div class="player-info" onclick="document.getElementById('onboarding-modal').classList.remove('hidden')">
         <div class="avatar-box"><span>🧑</span><span id="avatar-gear" class="avatar-gear">🎒</span></div>
         <div>
@@ -186,7 +184,6 @@
       </div>
       <div id="hud-bars"></div>
     </div>
-
     <div class="card">
       <div class="section-title">Витрина соседей (без чата)</div>
       <div class="search-row">
@@ -313,17 +310,19 @@
 
       const tBox = document.getElementById("tracked-banner");
       const tQ = QUESTS.find(q => q.id === trackedQuestId);
-      if (tQ) {
+      if (tBox && tQ) {
         tBox.classList.remove("hidden");
-        tBox.innerHTML = `<div><div style="font-size:10px;color:#fbbf24;font-weight:700;">📌 ОТСЛЕЖИВАЕТСЯ (TRACK)</div><div style="font-size:13px;font-weight:700;">${tQ.title} ${completed.includes(tQ.id)?'✅':''}</div></div><button class="btn btn-gold" onclick="openQuestScroll('${tQ.id}')">Свиток</button>`;
+        tBox.innerHTML = '<div><div style="font-size:10px;color:#fbbf24;font-weight:700;">📌 ОТСЛЕЖИВАЕТСЯ (TRACK)</div><div style="font-size:13px;font-weight:700;">' + tQ.title + (completed.includes(tQ.id) ? ' ✅' : '') + '</div></div><button class="btn btn-gold" onclick="openQuestScroll(\'' + tQ.id + '\')">Свиток</button>';
       }
 
       const hud = document.getElementById("hud-bars");
-      hud.innerHTML = "";
-      SPHERES.forEach(s => {
-        const pct = Math.min(100, QUESTS.filter(q => q.sphere === s.id && completed.includes(q.id)).reduce((a, q) => a + q.gain, 0));
-        hud.innerHTML += `<div class="sphere-item"><div class="sphere-header"><span>${s.title}</span><span style="color:#94a3b8"><strong style="color:#fff">${pct}%</strong> / ср. ${s.peer}%</span></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${s.color}"></div><div class="peer-marker" style="left:${s.peer}%"></div></div></div>`;
-      });
+      if (hud) {
+        hud.innerHTML = "";
+        SPHERES.forEach(s => {
+          const pct = Math.min(100, QUESTS.filter(q => q.sphere === s.id && completed.includes(q.id)).reduce((a, q) => a + q.gain, 0));
+          hud.innerHTML += '<div class="sphere-item"><div class="sphere-header"><span>' + s.title + '</span><span style="color:#94a3b8"><strong style="color:#fff">' + pct + '%</strong> / ср. ' + s.peer + '%</span></div><div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;background:' + s.color + '"></div><div class="peer-marker" style="left:' + s.peer + '%"></div></div></div>';
+        });
+      }
     }
 
     function openBuilding(sphereId) {
@@ -336,41 +335,27 @@
       const isSport = tags.includes("sport") || tags.includes("study");
 
       if (sphereId === "politics") {
-        body.innerHTML += `
-          <div class="law-card">
-            ${isSport ? `<div class="priority-banner">🔥 <strong>ОЧЕНЬ ВАЖНО ДЛЯ ТЕБЯ:</strong> этот закон напрямую касается твоих занятий спортом/учебой и позволяет вернуть реальные деньги!</div>` : ''}
-            <div style="display:flex;justify-content:space-between;"><span style="color:#c084fc;font-weight:700;">Разбор закона</span><span style="color:#34d399;font-weight:600;">Действует (ФЗ № 88-ФЗ)</span></div>
-            <div style="font-size:14px;font-weight:700;color:#fff;">Упрощенный налоговый вычет за спорт, фитнес и обучение</div>
-            <div class="personal-interpret"><strong>💡 Личная интерпретация для тебя (${profile ? profile.nick : 'Игрок'}):</strong><br/>Так как ты занимаешься спортом или учишься, государство возвращает <strong>13% от потраченной суммы</strong> на спортзал, бассейн или курсы без сбора бумажных чеков и деклараций (лимит расходов — до 150 000 ₽ в год, максимум возврата — 19 500 ₽ при наличии дохода с НДФЛ).</div>
-            <div class="deduction-calc">
-              <div style="font-weight:700;color:#34d399;margin-bottom:4px;">🧮 Калькулятор твоего возврата (13%)</div>
-              <label style="margin:0 0 4px;color:#cbd5e1;">Сколько ты потратил на спорт / зал / обучение за год (₽)?</label>
-              <input type="number" value="30000" min="0" oninput="document.getElementById('ded-out').innerText = Math.round(Math.min(Math.max(0,parseFloat(this.value)||0),150000)*0.13).toLocaleString('ru-RU') + ' ₽'" />
-              <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;background:#090d16;padding:8px 10px;border-radius:8px;">
-                <span style="color:#94a3b8;font-size:11px;">Твой возврат от государства:</span>
-                <strong id="ded-out" style="color:#34d399;font-size:16px;">3 900 ₽</strong>
-              </div>
-            </div>
-            <div class="law-meta">
-              <div><strong>👤 Кто внес (Инициатор):</strong> Правительство РФ (Минфин и Минспорт) по поручению Президента РФ</div>
-              <div><strong>🏛️ Какая фракция поддержала:</strong> Внесено Правительством; поддержано всеми фракциями Госдумы (Единая Россия, КПРФ, ЛДПР, СРЗП, Новые люди)</div>
-              <div><strong>🎯 В чем была главная мысль:</strong> Сделать спорт и образование доступнее и убрать бюрократию со сбором бумажных справок.</div>
-              <div><strong>📊 Голосование:</strong> За: 410 (100% голосовавших) | Против: 0 | Воздержались: 0</div>
-              <div><strong>✍️ Решение Президента РФ:</strong> Подписан Президентом РФ (вето не применялось)</div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <a href="https://nalog.ru" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">Оформить вычет в ЛК ФНС ➔</a>
-              <a href="https://duma.gov.ru" target="_blank" rel="noopener noreferrer" style="color:#60a5fa;font-size:11px;">Первоисточник (СОЗД) ➔</a>
-            </div>
-          </div>
-        `;
-}
-body.innerHTML += <div class="section-title" style="margin:4px 0 0;">Задания локации (нажми, чтобы открыть свиток)</div>;
-QUESTS.filter(q => q.sphere === sphereId).forEach(q => {
-const isDone = completed.includes(q.id);
-body.innerHTML += <button class="quest-row-btn" onclick="openQuestScroll('${q.id}')"><div><div style="font-size:13px;font-weight:700;">${isDone?'✅':'📜'} ${q.title}</div><div style="font-size:11px;color:#94a3b8;">Награда: +10 у.е. ${q.gear}</div></div><span style="color:#fbbf24;font-weight:700;font-size:12px;">Свиток ➔</span></button>;
+        let html = '<div class="law-card">';
+        if (isSport) html += '<div class="priority-banner">🔥 <strong>ОЧЕНЬ ВАЖНО ДЛЯ ТЕБЯ:</strong> этот закон напрямую касается твоих занятий спортом/учебой и позволяет вернуть реальные деньги!</div>';
+        html += '<div style="display:flex;justify-content:space-between;"><span style="color:#c084fc;font-weight:700;">Разбор закона</span><span style="color:#34d399;font-weight:600;">Действует (ФЗ № 88-ФЗ)</span></div>';
+        html += '<div style="font-size:14px;font-weight:700;color:#fff;">Упрощенный налоговый вычет за спорт, фитнес и обучение</div>';
+        html += '<div class="personal-interpret"><strong>💡 Личная интерпретация для тебя (' + (profile ? profile.nick : 'Игрок') + '):</strong><br/>Так как ты занимаешься спортом или учишься, государство возвращает <strong>13% от потраченной суммы</strong> на спортзал, бассейн или курсы без сбора бумажных чеков (лимит — до 150 000 ₽ в год, возврат до 19 500 ₽).</div>';
+        html += '<div class="deduction-calc"><div style="font-weight:700;color:#34d399;margin-bottom:4px;">🧮 Калькулятор твоего возврата (13%)</div><label style="margin:0 0 4px;color:#cbd5e1;">Сколько ты потратил на спорт / зал / обучение за год (₽)?</label><input type="number" value="30000" min="0" oninput="calcDed(this.value)" /><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;background:#090d16;padding:8px 10px;border-radius:8px;"><span style="color:#94a3b8;font-size:11px;">Твой возврат от государства:</span><strong id="ded-out" style="color:#34d399;font-size:16px;">3 900 ₽</strong></div></div>';
+        html += '<div class="law-meta"><div><strong>👤 Кто внес (Инициатор):</strong> Правительство РФ (Минфин и Минспорт) по поручению Президента РФ</div><div><strong>🏛️ Фракции:</strong> Внесено Правительством; поддержано всеми фракциями Госдумы (ЕР, КПРФ, ЛДПР, СРЗП, Новые люди)</div><div><strong>🎯 Главная мысль:</strong> Сделать спорт и образование доступнее и убрать бумажные справки.</div><div><strong>📊 Голосование:</strong> За: 410 | Против: 0 | Воздержались: 0</div><div><strong>✍️ Решение Президента РФ:</strong> Подписан Президентом РФ (вето не применялось)</div></div>';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><a href="https://nalog.ru" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">Оформить вычет в ЛК ФНС ➔</a><a href="https://duma.gov.ru" target="_blank" rel="noopener noreferrer" style="color:#60a5fa;font-size:11px;">Первоисточник (СОЗД) ➔</a></div></div>';
+        body.innerHTML += html;
+      }
+
+      body.innerHTML += '<div class="section-title" style="margin:4px 0 0;">Задания локации (нажми на свиток)</div>';
+      QUESTS.filter(q => q.sphere === sphereId).forEach(q => {
+        const isDone = completed.includes(q.id);
+body.innerHTML += '' + (isDone ? '✅' : '📜') + ' ' + q.title + 'Награда: +10 у.е. ' + q.gear + 'Свиток ➔';
 });
 document.getElementById("building-modal").classList.remove("hidden");
+}
+function calcDed(val) {
+const s = Math.max(0, parseFloat(val) || 0);
+document.getElementById("ded-out").innerText = Math.round(Math.min(s, 150000) * 0.13).toLocaleString("ru-RU") + " ₽";
 }
 function openQuestScroll(qid) {
 const q = QUESTS.find(x => x.id === qid);
@@ -382,7 +367,7 @@ document.getElementById("scroll-quest-title").innerText = q.title;
 document.getElementById("scroll-story").innerText = q.story;
 document.getElementById("scroll-objectives").innerText = q.objectives;
 document.getElementById("scroll-link").href = q.link;
-document.getElementById("scroll-rewards").innerHTML = <div class="wow-reward-pill">🏆 +10 очков достижений</div><div class="wow-reward-pill">${q.gear} Предмет экипировки</div>;
+document.getElementById("scroll-rewards").innerHTML = '🏆 +10 очков достижений' + q.gear + ' Предмет экипировки';
 const btn = document.getElementById("scroll-accept-btn");
 btn.innerText = isDone ? "✓ Выполнено (Отменить)" : "Выполнить квест (+10 у.е.)";
 btn.onclick = () => {
@@ -398,12 +383,20 @@ document.getElementById("quest-scroll-modal").classList.remove("hidden");
 function openAchievements() {
 const list = document.getElementById("ach-list");
 list.innerHTML = "";
-document.getElementById("ach-total-score").innerText = ${completed.length * 10} / ${QUESTS.length * 10};
+document.getElementById("ach-total-score").innerText = (completed.length * 10) + " / " + (QUESTS.length * 10);
 QUESTS.forEach(q => {
 const isDone = completed.includes(q.id);
-list.innerHTML += <div class="ach-card ${isDone?'unlocked':''}"><div style="font-size:22px;">${q.gear}</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">${q.title}</div><div style="font-size:11px;color:#94a3b8;">${q.objectives}</div><label style="display:inline-flex;align-items:center;gap:5px;margin-top:4px;cursor:pointer;color:#fbbf24;"><input type="checkbox" style="width:auto;" ${trackedQuestId===q.id?'checked':''} onchange="trackedQuestId='${q.id}';localStorage.setItem('alpha_track_v4','${q.id}');renderAll()" /> Track</label></div><div class="ach-shield">10</div></div>;
+list.innerHTML += '<div class="ach-card ' + (isDone ? 'unlocked' : '') + '"><div style="font-size:22px;">' + q.gear + '</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">' + q.title + '</div><div style="font-size:11px;color:#94a3b8;">' + q.objectives + '</div><label style="display:inline-flex;align-items:center;gap:5px;margin-top:4px;cursor:pointer;color:#fbbf24;"><input type="checkbox" style="width:auto;" ' + (trackedQuestId === q.id ? 'checked' : '') + ' onchange="setTrack(\'' + q.id + '\')" /> Track</label></div><div class="ach-shield">10</div></div>';
 });
 document.getElementById("ach-modal").classList.remove("hidden");
+}
+function setTrack(qid) {
+trackedQuestId = qid;
+localStorage.setItem("alpha_track_v4", qid);
+renderAll();
+    </script>
+</body>
+</html>
 }
 function runAiSearch() {
 const q = document.getElementById("ai-search-input").value.trim().toLowerCase();
@@ -411,23 +404,20 @@ const box = document.getElementById("ai-search-reply");
 box.classList.remove("hidden");
 if (!q) { box.innerHTML = "Спроси про вычет за спорт, самозанятость, Госуслуги или законы."; return; }
 if (q.includes("спорт") || q.includes("вычет") || q.includes("верну") || q.includes("обуч")) {
-box.innerHTML = <strong>🤖 Навигатор:</strong> Ты можешь вернуть <strong>13% от расходов на спортзал или обучение</strong> (до 19 500 ₽). Открой Парламент — там калькулятор и ссылка на ФНС.<br/><button class="btn" style="margin-top:6px;" onclick="openBuilding('politics')">Открыть калькулятор вычета ➔</button>;
+box.innerHTML = '🤖 Навигатор: Ты можешь вернуть 13% от расходов на спортзал или обучение (до 19 500 ₽). Открой Парламент — там калькулятор и ссылка на ФНС.Открыть калькулятор вычета ➔';
 return;
 }
 const found = QUESTS.find(x => x.kw.split(" ").some(k => q.includes(k)));
 if (found) {
-box.innerHTML = <strong>🤖 Нашел задание:</strong> ${found.title} — ${found.story}<br/><button class="btn btn-gold" style="margin-top:6px;" onclick="openQuestScroll('${found.id}')">Открыть свиток ➔</button>;
+box.innerHTML = '🤖 Нашел задание: ' + found.title + ' — ' + found.story + 'Открыть свиток ➔';
 } else {
-box.innerHTML = <strong>🤖 Навигатор:</strong> Загляни в Центр Прав или Парламент — там собраны основные правила для старта.<br/><button class="btn" style="margin-top:6px;" onclick="openBuilding('base_docs')">В Центр Прав ➔</button>;
+box.innerHTML = '🤖 Навигатор: Загляни в Центр Прав или Парламент — там собраны основные правила для старта.В Центр Прав ➔';
 }
 }
 function findNeighbor() {
 const val = (document.getElementById("neighbor-input").value.trim() || "Timur_KZN").replace(/</g, "<");
 const box = document.getElementById("neighbor-result");
 box.classList.remove("hidden");
-box.innerHTML = <div style="background:#0b1120;border:1px solid #1e293b;border-radius:10px;padding:9px;font-size:12px;">🚀 <strong>${val}</strong> (Ур. 19 • Юзер) — Очки достижений: <strong style="color:#fcd34d;">60 / 80</strong> (чаты отключены)</div>;
+box.innerHTML = '🚀 ' + val + ' (Ур. 19 • Юзер) — Очки достижений: 60 / 80 (чаты отключены)';
 }
 renderAll();
-     </script>
-</body>
-</html>
