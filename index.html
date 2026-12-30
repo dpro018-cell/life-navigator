@@ -349,7 +349,7 @@
       body.innerHTML += '<div class="section-title" style="margin:4px 0 0;">Задания локации (нажми на свиток)</div>';
       QUESTS.filter(q => q.sphere === sphereId).forEach(q => {
         const isDone = completed.includes(q.id);
-body.innerHTML += '' + (isDone ? '✅' : '📜') + ' ' + q.title + 'Награда: +10 у.е. ' + q.gear + 'Свиток ➔';
+        body.innerHTML += '<button class="quest-row-btn" onclick="openQuestScroll(\'' + q.id + '\')"><div><div style="font-size:13px;font-weight:700;">' + (isDone ? '✅' : '📜') + ' ' + q.title + '</div><div style="font-size:11px;color:#94a3b8;">Награда: +10 у.е. ' + q.gear + '</div></div><span style="color:#fbbf24;font-weight:700;font-size:12px;">Свиток ➔</span></button>';
 });
 document.getElementById("building-modal").classList.remove("hidden");
 }
