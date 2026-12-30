@@ -123,7 +123,7 @@
 
     <div class="map-wrapper">
       <div class="map-hint">🗺️ Нажми на здание (! — есть задания)</div>
-      <svg class="city-svg" viewBox="0 0 600 250" xmlns="http://w3.org">
+      <svg class="city-svg" viewBox="0 0 600 250">
         <rect width="600" height="250" fill="#0d1526" />
         <path d="M0 125 L300 20 L600 125 L300 230 Z" fill="#131e36" stroke="#1e293b" stroke-width="2"/>
         <path d="M150 75 L450 180 M450 75 L150 180" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
@@ -390,34 +390,37 @@ list.innerHTML += '<div class="ach-card ' + (isDone ? 'unlocked' : '') + '"><div
 });
 document.getElementById("ach-modal").classList.remove("hidden");
 }
-function setTrack(qid) {
-trackedQuestId = qid;
-localStorage.setItem("alpha_track_v4", qid);
-renderAll();
-    </script>
+    function setTrack(qid) {
+      trackedQuestId = qid;
+      localStorage.setItem("alpha_track_v4", qid);
+      renderAll();
+    }
+
+    function runAiSearch() {
+      const q = document.getElementById("ai-search-input").value.trim().toLowerCase();
+      const box = document.getElementById("ai-search-reply");
+      box.classList.remove("hidden");
+      if (!q) { box.innerHTML = "Спроси про вычет за спорт, самозанятость, Госуслуги или законы."; return; }
+      if (q.includes("спорт") || q.includes("вычет") || q.includes("верну") || q.includes("обуч")) {
+        box.innerHTML = '🤖 Навигатор: Ты можешь вернуть 13% от расходов на спортзал или обучение (до 19 500 ₽). Открой Парламент — там калькулятор и ссылка на ФНС. <button class="btn" style="margin-top:6px;" onclick="openBuilding(\'politics\')">Открыть калькулятор ➔</button>';
+        return;
+      }
+      const found = QUESTS.find(x => x.kw.split(" ").some(k => q.includes(k)));
+      if (found) {
+        box.innerHTML = '🤖 Нашел задание: ' + found.title + ' — ' + found.story + ' <button class="btn btn-gold" style="margin-top:6px;" onclick="openQuestScroll(\'' + found.id + '\')">Открыть свиток ➔</button>';
+      } else {
+        box.innerHTML = '🤖 Навигатор: Загляни в Центр Прав или Парламент — там собраны основные правила для старта.';
+      }
+    }
+
+    function findNeighbor() {
+      const val = (document.getElementById("neighbor-input").value.trim() || "Timur_KZN").replace(/</g, "&lt;");
+      const box = document.getElementById("neighbor-result");
+      box.classList.remove("hidden");
+      box.innerHTML = '🚀 ' + val + ' (Ур. 19 • Юзер) — Очки достижений: 60 / 80 (чаты отключены)';
+    }
+
+    renderAll();
+  </script>
 </body>
 </html>
-}
-function runAiSearch() {
-const q = document.getElementById("ai-search-input").value.trim().toLowerCase();
-const box = document.getElementById("ai-search-reply");
-box.classList.remove("hidden");
-if (!q) { box.innerHTML = "Спроси про вычет за спорт, самозанятость, Госуслуги или законы."; return; }
-if (q.includes("спорт") || q.includes("вычет") || q.includes("верну") || q.includes("обуч")) {
-box.innerHTML = '🤖 Навигатор: Ты можешь вернуть 13% от расходов на спортзал или обучение (до 19 500 ₽). Открой Парламент — там калькулятор и ссылка на ФНС.Открыть калькулятор вычета ➔';
-return;
-}
-const found = QUESTS.find(x => x.kw.split(" ").some(k => q.includes(k)));
-if (found) {
-box.innerHTML = '🤖 Нашел задание: ' + found.title + ' — ' + found.story + 'Открыть свиток ➔';
-} else {
-box.innerHTML = '🤖 Навигатор: Загляни в Центр Прав или Парламент — там собраны основные правила для старта.В Центр Прав ➔';
-}
-}
-function findNeighbor() {
-const val = (document.getElementById("neighbor-input").value.trim() || "Timur_KZN").replace(/</g, "<");
-const box = document.getElementById("neighbor-result");
-box.classList.remove("hidden");
-box.innerHTML = '🚀 ' + val + ' (Ур. 19 • Юзер) — Очки достижений: 60 / 80 (чаты отключены)';
-}
-renderAll();
